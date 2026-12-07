@@ -1,16 +1,11 @@
-import { error, fail } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { asc, eq, like, or } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 import { ensureDbReady } from '../../lib/server/db';
 import { guests } from '../../lib/server/db/schema';
 
-export const load: PageServerLoad = async ({ platform, url }) => {
-	const d1 = platform?.env?.DB;
-	if (!d1) {
-		throw error(500, 'Binding Cloudflare D1 (DB) tidak ditemukan.');
-	}
-
-	const db = await ensureDbReady(d1);
+export const load: PageServerLoad = async ({ url }) => {
+	const db = await ensureDbReady();
 	const q = url.searchParams.get('q')?.trim() ?? '';
 
 	const list = q
@@ -36,11 +31,8 @@ export const load: PageServerLoad = async ({ platform, url }) => {
 };
 
 export const actions: Actions = {
-	checkIn: async ({ request, platform }) => {
-		const d1 = platform?.env?.DB;
-		if (!d1) return fail(500, { message: 'Binding D1 tidak tersedia.' });
-
-		const db = await ensureDbReady(d1);
+	checkIn: async ({ request }) => {
+		const db = await ensureDbReady();
 		const formData = await request.formData();
 		const id = Number(formData.get('id'));
 		const nextState = formData.get('checkedIn') === 'true';

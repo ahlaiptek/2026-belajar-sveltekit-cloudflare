@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { count } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from './schema';
@@ -22,7 +23,14 @@ CREATE TABLE IF NOT EXISTS guests (
 
 const initializedD1 = new WeakSet<D1Database>();
 
-export function getDb(d1: D1Database) {
+export function getD1(): D1Database {
+	if (!env?.DB) {
+		throw new Error('Binding Cloudflare D1 (DB) tidak ditemukan.');
+	}
+	return env.DB;
+}
+
+export function getDb(d1: D1Database = getD1()) {
 	return drizzle(d1, { schema });
 }
 
@@ -30,7 +38,7 @@ export function getDb(d1: D1Database) {
  * Ensures the `guests` table exists in Cloudflare D1 and seeds initial sample
  * wedding guests if the table is empty. Safe to call on every request.
  */
-export async function ensureDbReady(d1: D1Database) {
+export async function ensureDbReady(d1: D1Database = getD1()) {
 	const db = getDb(d1);
 
 	if (!initializedD1.has(d1)) {

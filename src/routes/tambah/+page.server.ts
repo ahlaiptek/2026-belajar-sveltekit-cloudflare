@@ -13,13 +13,8 @@ import {
 } from '../../lib/server/db/schema';
 
 export const actions: Actions = {
-	default: async ({ request, platform }) => {
-		const d1 = platform?.env?.DB;
-		if (!d1) {
-			return fail(500, { error: 'Binding Cloudflare D1 (DB) tidak ditemukan.' });
-		}
-
-		const db = await ensureDbReady(d1);
+	default: async ({ request }) => {
+		const db = await ensureDbReady();
 		const formData = await request.formData();
 
 		const name = String(formData.get('name') ?? '').trim();

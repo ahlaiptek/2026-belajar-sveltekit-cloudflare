@@ -4,13 +4,8 @@ import type { Actions, PageServerLoad } from './$types';
 import { ensureDbReady } from '../../../lib/server/db';
 import { RSVP_STATUSES, guests, type RsvpStatus } from '../../../lib/server/db/schema';
 
-export const load: PageServerLoad = async ({ platform, params }) => {
-	const d1 = platform?.env?.DB;
-	if (!d1) {
-		throw error(500, 'Binding Cloudflare D1 (DB) tidak ditemukan.');
-	}
-
-	const db = await ensureDbReady(d1);
+export const load: PageServerLoad = async ({ params }) => {
+	const db = await ensureDbReady();
 	const [guest] = await db.select().from(guests).where(eq(guests.slug, params.slug));
 
 	if (!guest) {
@@ -21,11 +16,8 @@ export const load: PageServerLoad = async ({ platform, params }) => {
 };
 
 export const actions: Actions = {
-	rsvp: async ({ request, platform, params }) => {
-		const d1 = platform?.env?.DB;
-		if (!d1) return fail(500, { error: 'Binding D1 tidak tersedia.' });
-
-		const db = await ensureDbReady(d1);
+	rsvp: async ({ request, params }) => {
+		const db = await ensureDbReady();
 		const formData = await request.formData();
 
 		const rsvpStatus = String(formData.get('rsvpStatus') ?? 'pending') as RsvpStatus;
