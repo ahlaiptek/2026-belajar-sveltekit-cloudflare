@@ -7,5 +7,12 @@
   ],
   "observability": {
     "enabled": true
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "undangan-pernikahan-db",
+      "database_id": "36a1a409-f2eb-441a-aced-6c63fc5e9de1"
+    }
+  ]
 }

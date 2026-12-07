@@ -1,8 +1,50 @@
 agenda yang aku lakukan
 
 1. Bisa deploy projek SvelteKit demo dari starterkit Vite dengan baik ✅
-2. Lalu aku kembangkan ke ada fitur databasenya
+2. Lalu aku kembangkan ke ada fitur databasenya ✅
 3. Lalu ada fitur koneksi ke bucket Cloudflare
+
+---
+
+## Aplikasi Daftar Tamu Undangan Pernikahan (SvelteKit + Drizzle + Cloudflare D1)
+
+Aplikasi manajemen daftar tamu undangan pernikahan yang berjalan di Cloudflare Workers menggunakan **SvelteKit**, **Drizzle ORM**, dan **Cloudflare D1**.
+
+### Daftar Halaman
+
+- **`/` (Daftar Tamu):** Dashboard statistik (total undangan, kuota pax, konfirmasi hadir, check-in), pencarian & filter kategori/RSVP, toggle check-in cepat, hapus tamu, dan link ke undangan personal.
+- **`/tambah` (Tambah Tamu):** Form penambahan tamu baru dengan validasi input dan pembuatan `slug` undangan otomatis.
+- **`/check-in` (Check-In Hari-H):** Halaman meja penerima tamu untuk mencari tamu dan mencatat kehadiran di lokasi.
+- **`/ucapan` (Buku Ucapan):** Dinding doa dan ucapan dari para tamu undangan.
+- **`/undangan/[slug]` (Undangan Personal & RSVP):** Halaman undangan khusus per tamu untuk konfirmasi kehadiran (`hadir` / `tidak_hadir`), jumlah pax, dan mengirim ucapan.
+
+### Skema Database, Auto-Create & Auto-Seed
+
+- Skema tabel `guests` didefinisikan dengan Drizzle ORM di [src/lib/server/db/schema.ts](src/lib/server/db/schema.ts).
+- Fungsi `ensureDbReady(d1)` di [src/lib/server/db/index.ts](src/lib/server/db/index.ts) otomatis berjalan saat request pertama:
+  1. Menjalankan `CREATE TABLE IF NOT EXISTS guests (...)` jika tabel belum ada di D1.
+  2. Mengecek jumlah baris (`SELECT COUNT(*)`); jika masih `0`, otomatis memasukkan data awal dari [src/lib/server/db/seed.ts](src/lib/server/db/seed.ts).
+
+### Menjalankan Secara Lokal
+
+```bash
+bun install
+bun run dev
+```
+
+Saat dijalankan lokal, Wrangler/Miniflare otomatis mensimulasikan binding `DB` (Cloudflare D1) secara lokal, lalu `ensureDbReady` akan langsung membuat tabel dan mengisi data seed.
+
+### Setup Cloudflare D1 & Deploy ke Production
+
+1. Buat database D1 di akun Cloudflare kamu:
+   ```bash
+   bunx wrangler d1 create undangan-pernikahan-db
+   ```
+2. Salin `database_id` yang muncul dari output perintah di atas ke dalam `d1_databases[0].database_id` di [wrangler.jsonc](wrangler.jsonc).
+3. Deploy (atau push ke Git jika memakai Cloudflare Workers Builds dengan Build command `bun run build` dan Deploy command `bunx wrangler deploy`):
+   ```bash
+   bun run build && bunx wrangler deploy
+   ```
 
 ---
 

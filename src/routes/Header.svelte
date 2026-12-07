@@ -18,13 +18,16 @@
 		</svg>
 		<ul>
 			<li aria-current={page.url.pathname === '/' ? 'page' : undefined}>
-				<a href={resolve('/')}>Home</a>
+				<a href={resolve('/')}>Daftar Tamu</a>
 			</li>
-			<li aria-current={page.url.pathname === '/about' ? 'page' : undefined}>
-				<a href={resolve('/about')}>About</a>
+			<li aria-current={page.url.pathname === '/tambah' ? 'page' : undefined}>
+				<a href={resolve('/tambah')}>Tambah Tamu</a>
 			</li>
-			<li aria-current={page.url.pathname.startsWith('/sverdle') ? 'page' : undefined}>
-				<a href={resolve('/sverdle')}>Sverdle</a>
+			<li aria-current={page.url.pathname === '/check-in' ? 'page' : undefined}>
+				<a href={resolve('/check-in')}>Check-In</a>
+			</li>
+			<li aria-current={page.url.pathname === '/ucapan' ? 'page' : undefined}>
+				<a href={resolve('/ucapan')}>Ucapan</a>
 			</li>
 		</ul>
 		<svg viewBox="0 0 2 3" aria-hidden="true">
